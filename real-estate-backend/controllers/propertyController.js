@@ -270,6 +270,16 @@ const deleteProperty = async (req, res) => {
   }
 };
 
+const getPriceStats = async (req, res) => {
+  try {
+    const result = await propertyService.getPriceStats(req.query);
+    res.json(result);
+  } catch (error) {
+    console.error("Lỗi khi thống kê giá tham khảo:", error);
+    res.status(500).json({ message: "Lỗi server", error: error.message });
+  }
+};
+
 module.exports = {
   getAllProperties,
   searchProperties,
@@ -279,4 +289,5 @@ module.exports = {
   createProperty,
   updateProperty,
   deleteProperty,
+  getPriceStats,
 };

@@ -76,6 +76,9 @@ router.get("/", propertyController.getAllProperties);
 // Route tìm kiếm bài đăng
 router.get("/search", propertyController.searchProperties);
 
+// Route thống kê giá tham khảo (đơn giá/m2 & giá thuê theo tháng)
+router.get("/price-stats", propertyController.getPriceStats);
+
 // Route lấy bài đăng của người dùng hiện tại (phải đặt trước /:id)
 router.get("/user", authenticateToken, propertyController.getUserProperties);
 

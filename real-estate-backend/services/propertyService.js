@@ -674,6 +674,115 @@ const deleteProperty = async ({ propertyId, userId }) => {
   return { success: true };
 };
 
+/**
+ * Thống kê giá tham khảo bằng SQL Aggregation (đơn giá triệu/m2 cho Bán, triệu/tháng cho Thuê)
+ */
+const getPriceStats = async ({
+  province = "",
+  district = "",
+  propertyType = "",
+  purpose = "sale",
+} = {}) => {
+  const isRent = purpose === "rent";
+  const metricExpr = isRent
+    ? "(tt.Gia / 1000000)"
+    : "((tt.Gia / tt.DienTich) / 1000000)";
+
+  const conditions = ["tt.Gia > 0"];
+  const params = [];
+
+  if (isRent) {
+    conditions.push("((tt.ThoiHanThue IS NOT NULL AND tt.ThoiHanThue != '') OR (tt.TienDatCoc IS NOT NULL AND tt.TienDatCoc > 0) OR tt.Gia < 100000000)");
+    conditions.push("tt.Gia BETWEEN 500000 AND 1000000000");
+  } else {
+    conditions.push("tt.DienTich > 0");
+    conditions.push("(tt.ThoiHanThue IS NULL OR tt.ThoiHanThue = '')");
+    conditions.push("tt.Gia >= 100000000");
+    conditions.push("(tt.Gia / tt.DienTich) BETWEEN 100000 AND 2000000000");
+  }
+
+  if (province) {
+    conditions.push("(tt.MaTinh = ? OR tt.DiaChi LIKE ?)");
+    params.push(province, `%${province}%`);
+  }
+  if (district) {
+    conditions.push("(tt.MaHuyen = ? OR tt.DiaChi LIKE ?)");
+    params.push(district, `%${district}%`);
+  }
+  if (propertyType) {
+    conditions.push("tt.MaLoaiND = ?");
+    params.push(propertyType);
+  }
+
+  const whereClause = `WHERE ${conditions.join(" AND ")}`;
+
+  const summarySql = `
+    SELECT
+      COUNT(*) AS sampleCount,
+      ROUND(AVG(${metricExpr}), 2) AS avgPrice,
+      ROUND(MIN(${metricExpr}), 2) AS minPrice,
+      ROUND(MAX(${metricExpr}), 2) AS maxPrice
+    FROM THONGTINNHADAT tt
+    ${whereClause}
+  `;
+
+  const monthlySql = `
+    SELECT
+      DATE_FORMAT(tt.NgayTao, '%Y-%m') AS month,
+      COUNT(*) AS count,
+      ROUND(AVG(${metricExpr}), 2) AS avgPrice
+    FROM THONGTINNHADAT tt
+    ${whereClause}
+      AND tt.NgayTao >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+    GROUP BY DATE_FORMAT(tt.NgayTao, '%Y-%m')
+    ORDER BY month ASC
+  `;
+
+  const regionalSql = `
+    SELECT
+      COALESCE(NULLIF(tt.MaHuyen, ''), NULLIF(tt.MaTinh, ''), 'Khu vực khác') AS region,
+      COUNT(*) AS count,
+      ROUND(AVG(${metricExpr}), 2) AS avgPrice,
+      ROUND(MIN(${metricExpr}), 2) AS minPrice,
+      ROUND(MAX(${metricExpr}), 2) AS maxPrice
+    FROM THONGTINNHADAT tt
+    ${whereClause}
+    GROUP BY region
+    ORDER BY count DESC
+    LIMIT 10
+  `;
+
+  const [[summaryRows], [monthlyRows], [regionalRows]] = await Promise.all([
+    db.promise().query(summarySql, params),
+    db.promise().query(monthlySql, params),
+    db.promise().query(regionalSql, params),
+  ]);
+
+  const summary = summaryRows[0] || {};
+  const monthlySeries = monthlyRows || [];
+  const lastMonthAvg =
+    monthlySeries.length >= 2
+      ? Number(monthlySeries[monthlySeries.length - 2].avgPrice) || 0
+      : 0;
+  const lastYearAvg =
+    monthlySeries.length >= 12
+      ? Number(monthlySeries[0].avgPrice) || 0
+      : 0;
+
+  return {
+    purpose: isRent ? "rent" : "sale",
+    unit: isRent ? "triệu/tháng" : "triệu/m²",
+    sampleCount: Number(summary.sampleCount) || 0,
+    avgPrice: Number(summary.avgPrice) || 0,
+    minPrice: Number(summary.minPrice) || 0,
+    maxPrice: Number(summary.maxPrice) || 0,
+    lastMonthAvg,
+    lastYearAvg,
+    monthlySeries,
+    regionalStats: regionalRows || [],
+  };
+};
+
 module.exports = {
   getAllProperties,
   searchProperties,
@@ -684,4 +793,5 @@ module.exports = {
   createProperty,
   updateProperty,
   deleteProperty,
+  getPriceStats,
 };
