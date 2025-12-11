@@ -188,9 +188,20 @@ const getProjectDetail = async (req, res) => {
   }
 };
 
+const buildProjectPayload = (req) => {
+  const payload = { ...req.body };
+  if (req.files?.coverImage?.[0]) {
+    payload.HinhAnh = `/uploads/projects/${req.files.coverImage[0].filename}`;
+  }
+  if (req.files?.subImages?.length) {
+    payload.subImages = req.files.subImages.map((f) => `/uploads/projects/${f.filename}`);
+  }
+  return payload;
+};
+
 const createProject = async (req, res) => {
   try {
-    const data = await categoryService.createProject(req.body);
+    const data = await categoryService.createProject(buildProjectPayload(req));
     res.status(201).json({ message: "Thêm dự án thành công", data });
   } catch (err) {
     console.error("Lỗi createProject:", err);
@@ -200,7 +211,7 @@ const createProject = async (req, res) => {
 
 const updateProject = async (req, res) => {
   try {
-    const data = await categoryService.updateProject(req.params.id, req.body);
+    const data = await categoryService.updateProject(req.params.id, buildProjectPayload(req));
     res.json({ message: "Cập nhật dự án thành công", data });
   } catch (err) {
     console.error("Lỗi updateProject:", err);

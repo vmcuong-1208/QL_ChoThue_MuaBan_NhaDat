@@ -1,7 +1,28 @@
 const express = require("express");
 const router = express.Router();
+const path = require("path");
+const fs = require("fs");
+const multer = require("multer");
 const categoryController = require("../controllers/categoryController");
 const authenticateToken = require("../middleware/authenticateToken");
+
+const projectUploadDir = path.join(__dirname, "../uploads/projects");
+if (!fs.existsSync(projectUploadDir)) {
+  fs.mkdirSync(projectUploadDir, { recursive: true });
+}
+
+const projectStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, projectUploadDir),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname || ".jpg");
+    cb(null, `project_${Date.now()}_${Math.round(Math.random() * 1e6)}${ext}`);
+  },
+});
+
+const uploadProjectImages = multer({ storage: projectStorage }).fields([
+  { name: "coverImage", maxCount: 1 },
+  { name: "subImages", maxCount: 10 },
+]);
 
 // Middleware requireAdmin
 const requireAdmin = (req, res, next) => {
@@ -43,8 +64,8 @@ router.delete("/districts/:code", authenticateToken, requireAdmin, categoryContr
 // =========================================================================
 router.get("/projects", categoryController.getProjects);
 router.get("/projects/:id", categoryController.getProjectDetail);
-router.post("/projects", authenticateToken, requireAdmin, categoryController.createProject);
-router.put("/projects/:id", authenticateToken, requireAdmin, categoryController.updateProject);
+router.post("/projects", authenticateToken, requireAdmin, uploadProjectImages, categoryController.createProject);
+router.put("/projects/:id", authenticateToken, requireAdmin, uploadProjectImages, categoryController.updateProject);
 router.patch("/projects/:id/toggle", authenticateToken, requireAdmin, categoryController.toggleProject);
 router.delete("/projects/:id", authenticateToken, requireAdmin, categoryController.deleteProject);
 

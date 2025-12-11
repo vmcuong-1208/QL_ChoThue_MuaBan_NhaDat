@@ -87,6 +87,10 @@ const CategoryManager = () => {
     HinhAnh: "",
     TrangThai: "đang mở bán",
   });
+  const [projectCoverFile, setProjectCoverFile] = useState(null);
+  const [projectCoverPreview, setProjectCoverPreview] = useState("");
+  const [projectSubFiles, setProjectSubFiles] = useState([]);
+  const [projectSubPreviews, setProjectSubPreviews] = useState([]);
 
   const showToast = (message, type = "success") => {
     setToast({ message, type });
@@ -259,6 +263,10 @@ const CategoryManager = () => {
         HinhAnh: "",
         TrangThai: "đang mở bán",
       });
+      setProjectCoverFile(null);
+      setProjectCoverPreview("");
+      setProjectSubFiles([]);
+      setProjectSubPreviews([]);
     }
     setIsModalOpen(true);
   };
@@ -298,6 +306,10 @@ const CategoryManager = () => {
         HinhAnh: item.HinhAnh || "",
         TrangThai: item.TrangThai || "đang mở bán",
       });
+      setProjectCoverFile(null);
+      setProjectCoverPreview(item.HinhAnh || "");
+      setProjectSubFiles([]);
+      setProjectSubPreviews([]);
     }
     setIsModalOpen(true);
   };
@@ -373,15 +385,22 @@ const CategoryManager = () => {
         }
         fetchDistricts();
       } else if (activeTab === "projects") {
+        const fd = new FormData();
+        Object.entries(formProject).forEach(([k, v]) => {
+          if (v !== undefined && v !== null) fd.append(k, v);
+        });
+        if (projectCoverFile) fd.append("coverImage", projectCoverFile);
+        projectSubFiles.forEach((file) => fd.append("subImages", file));
+
         if (editingItem) {
           await axios.put(
             `${API_URL}/categories/projects/${editingItem.MaDuAn}`,
-            formProject,
+            fd,
             config
           );
           showToast("Cập nhật dự án thành công!");
         } else {
-          await axios.post(`${API_URL}/categories/projects`, formProject, config);
+          await axios.post(`${API_URL}/categories/projects`, fd, config);
           showToast("Thêm dự án mới thành công!");
         }
         fetchProjects();
@@ -1444,6 +1463,89 @@ const CategoryManager = () => {
                       }
                       className="w-full px-3 py-2 border rounded-lg bg-slate-50 border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
                     />
+                  </div>
+
+                  <div>
+                    <label className="block mb-1 font-semibold text-slate-700">
+                      Ảnh chính (Ảnh bìa)
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setProjectCoverFile(file);
+                          setProjectCoverPreview(URL.createObjectURL(file));
+                        }
+                      }}
+                      className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                    />
+                    {projectCoverPreview && (
+                      <div className="relative inline-block mt-2">
+                        <img
+                          src={projectCoverPreview}
+                          alt="Ảnh bìa dự án"
+                          className="object-cover w-32 h-20 border rounded-lg border-slate-200"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProjectCoverFile(null);
+                            setProjectCoverPreview("");
+                            setFormProject({ ...formProject, HinhAnh: "" });
+                          }}
+                          className="absolute -top-1.5 -right-1.5 w-5 h-5 text-[10px] font-bold text-white bg-red-500 rounded-full hover:bg-red-600"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block mb-1 font-semibold text-slate-700">
+                      Các ảnh phụ
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        if (files.length) {
+                          setProjectSubFiles((prev) => [...prev, ...files]);
+                          setProjectSubPreviews((prev) => [
+                            ...prev,
+                            ...files.map((f) => URL.createObjectURL(f)),
+                          ]);
+                        }
+                      }}
+                      className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+                    />
+                    {projectSubPreviews.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {projectSubPreviews.map((src, idx) => (
+                          <div key={idx} className="relative">
+                            <img
+                              src={src}
+                              alt={`Ảnh phụ ${idx + 1}`}
+                              className="object-cover w-16 h-16 border rounded-lg border-slate-200"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setProjectSubFiles((prev) => prev.filter((_, i) => i !== idx));
+                                setProjectSubPreviews((prev) => prev.filter((_, i) => i !== idx));
+                              }}
+                              className="absolute -top-1.5 -right-1.5 w-4 h-4 text-[10px] font-bold text-white bg-red-500 rounded-full hover:bg-red-600"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </>
               )}
