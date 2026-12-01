@@ -49,6 +49,13 @@ app.use(passport.session());
 
 // Cấu hình để phục vụ thư mục uploads làm thư mục tĩnh
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// Fallback ảnh placeholder khi file cũ trong DB không còn tồn tại trên ổ đĩa
+app.use("/uploads", (req, res) => {
+  res.setHeader("Content-Type", "image/svg+xml");
+  res.status(200).send(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#e2e8f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-family="Arial, sans-serif" font-size="16">Không có ảnh</text></svg>'
+  );
+});
 
 // Routes
 const authRoutes = require("./routes/auth");

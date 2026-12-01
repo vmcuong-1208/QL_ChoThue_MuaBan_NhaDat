@@ -481,112 +481,40 @@ const ContactRequestManager = () => {
         {/* 6 TRẠNG THÁI KPI STRIP CHO MÔI GIỚI (CRM LEADS PIPELINE) */}
         {activeTab === "received" && (
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-            {/* Tổng số khách */}
-            <div
-              onClick={() => {
-                setFilterStatus("all");
-                setFilterProperty("all");
-              }}
-              className={`bg-white p-3.5 rounded-xl border cursor-pointer transition-all hover:shadow-md ${
-                filterStatus === "all" ? "border-slate-900 bg-slate-900 text-white shadow-md" : "border-slate-200 bg-white"
-              }`}
-            >
-              <div className="text-[11px] font-medium opacity-80">Tổng khách hàng</div>
-              <div className="text-xl font-black mt-1">{stats.total}</div>
-            </div>
-
-            {/* 1. Mới nhận */}
-            <div
-              onClick={() => setFilterStatus("MOI_NHAN")}
-              className={`p-3.5 rounded-xl border cursor-pointer transition-all hover:shadow-md ${
-                filterStatus === "MOI_NHAN"
-                  ? "bg-blue-600 text-white border-blue-600 shadow-md"
-                  : "bg-white text-slate-800 border-slate-200 hover:border-blue-300"
-              }`}
-            >
-              <div className="text-[11px] font-medium opacity-80 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-ping"></span>
-                <span>Mới nhận</span>
-              </div>
-              <div className={`text-xl font-black mt-1 ${filterStatus === "MOI_NHAN" ? "text-white" : "text-blue-600"}`}>
-                {stats.moiNhan || 0}
-              </div>
-            </div>
-
-            {/* 2. Đang liên hệ */}
-            <div
-              onClick={() => setFilterStatus("DANG_LIEN_HE")}
-              className={`p-3.5 rounded-xl border cursor-pointer transition-all hover:shadow-md ${
-                filterStatus === "DANG_LIEN_HE"
-                  ? "bg-amber-600 text-white border-amber-600 shadow-md"
-                  : "bg-white text-slate-800 border-slate-200 hover:border-amber-300"
-              }`}
-            >
-              <div className="text-[11px] font-medium opacity-80">Đang liên hệ</div>
-              <div className={`text-xl font-black mt-1 ${filterStatus === "DANG_LIEN_HE" ? "text-white" : "text-amber-600"}`}>
-                {stats.dangLienHe || 0}
-              </div>
-            </div>
-
-            {/* 3. Đang tư vấn */}
-            <div
-              onClick={() => setFilterStatus("DANG_TU_VAN")}
-              className={`p-3.5 rounded-xl border cursor-pointer transition-all hover:shadow-md ${
-                filterStatus === "DANG_TU_VAN"
-                  ? "bg-purple-600 text-white border-purple-600 shadow-md"
-                  : "bg-white text-slate-800 border-slate-200 hover:border-purple-300"
-              }`}
-            >
-              <div className="text-[11px] font-medium opacity-80">Đang tư vấn</div>
-              <div className={`text-xl font-black mt-1 ${filterStatus === "DANG_TU_VAN" ? "text-white" : "text-purple-600"}`}>
-                {stats.dangTuVan || 0}
-              </div>
-            </div>
-
-            {/* 4. Đã xem nhà */}
-            <div
-              onClick={() => setFilterStatus("DA_XEM_NHA")}
-              className={`p-3.5 rounded-xl border cursor-pointer transition-all hover:shadow-md ${
-                filterStatus === "DA_XEM_NHA"
-                  ? "bg-cyan-600 text-white border-cyan-600 shadow-md"
-                  : "bg-white text-slate-800 border-slate-200 hover:border-cyan-300"
-              }`}
-            >
-              <div className="text-[11px] font-medium opacity-80">Đã xem nhà</div>
-              <div className={`text-xl font-black mt-1 ${filterStatus === "DA_XEM_NHA" ? "text-white" : "text-cyan-600"}`}>
-                {stats.daXemNha || 0}
-              </div>
-            </div>
-
-            {/* 5. Đã giao dịch */}
-            <div
-              onClick={() => setFilterStatus("DA_GIAO_DICH")}
-              className={`p-3.5 rounded-xl border cursor-pointer transition-all hover:shadow-md ${
-                filterStatus === "DA_GIAO_DICH"
-                  ? "bg-emerald-600 text-white border-emerald-600 shadow-md"
-                  : "bg-white text-slate-800 border-slate-200 hover:border-emerald-300"
-              }`}
-            >
-              <div className="text-[11px] font-medium opacity-80">Đã giao dịch</div>
-              <div className={`text-xl font-black mt-1 ${filterStatus === "DA_GIAO_DICH" ? "text-white" : "text-emerald-600"}`}>
-                {stats.daGiaoDich || 0}
-              </div>
-            </div>
-
-            {/* 6. Không có nhu cầu */}
-            <div
-              onClick={() => setFilterStatus("KHONG_NHU_CAU")}
-              className={`p-3.5 rounded-xl border cursor-pointer transition-all hover:shadow-md ${
-                filterStatus === "KHONG_NHU_CAU"
-                  ? "bg-slate-700 text-white border-slate-700 shadow-md"
-                  : "bg-white text-slate-800 border-slate-200 hover:border-slate-300"
-              }`}
-            >
-              <div className="text-[11px] font-medium opacity-80">Không có nhu cầu</div>
-              <div className={`text-xl font-black mt-1 ${filterStatus === "KHONG_NHU_CAU" ? "text-white" : "text-slate-500"}`}>
-                {stats.khongNhuCau || 0}
-              </div>
-            </div>
+            {[
+              { key: "all", label: "Tổng khách hàng", value: stats.total || 0 },
+              { key: "MOI_NHAN", label: "Mới nhận", value: stats.moiNhan || 0 },
+              { key: "DANG_LIEN_HE", label: "Đang liên hệ", value: stats.dangLienHe || 0 },
+              { key: "DANG_TU_VAN", label: "Đang tư vấn", value: stats.dangTuVan || 0 },
+              { key: "DA_XEM_NHA", label: "Đã xem nhà", value: stats.daXemNha || 0 },
+              { key: "DA_GIAO_DICH", label: "Đã giao dịch", value: stats.daGiaoDich || 0 },
+              { key: "KHONG_NHU_CAU", label: "Không có nhu cầu", value: stats.khongNhuCau || 0 },
+            ].map((card) => {
+              const isActive = filterStatus === card.key;
+              return (
+                <button
+                  key={card.key}
+                  type="button"
+                  onClick={() => {
+                    setFilterStatus(card.key);
+                    if (card.key === "all") setFilterProperty("all");
+                  }}
+                  aria-pressed={isActive}
+                  className={`p-3.5 rounded-xl border text-left cursor-pointer transition-all hover:shadow-md ${
+                    isActive
+                      ? "bg-slate-900 text-white border-slate-900 shadow-md"
+                      : "bg-white text-slate-800 border-slate-200 hover:border-slate-400"
+                  }`}
+                >
+                  <div className={`text-[11px] font-medium ${isActive ? "text-slate-300" : "text-slate-500"}`}>
+                    {card.label}
+                  </div>
+                  <div className={`text-xl font-black mt-1 ${isActive ? "text-white" : "text-slate-900"}`}>
+                    {card.value}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
 

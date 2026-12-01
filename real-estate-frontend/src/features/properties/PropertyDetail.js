@@ -90,16 +90,39 @@ const PropertyDetail = () => {
     }
   }, [currentUser]);
 
-  // Helper formatters
+  // Helper formatters (Khử trùng lặp địa chỉ với các tin cũ)
   const getFullAddress = () => {
     if (!property) return "";
+    const baseAddr = (property.DiaChi || "").trim();
+    const lowerBase = baseAddr.toLowerCase();
     const addressParts = [];
-    if (property.DiaChi) addressParts.push(property.DiaChi);
-    if (locationNames.ward) addressParts.push(locationNames.ward);
-    if (locationNames.district) addressParts.push(locationNames.district);
-    if (locationNames.province) addressParts.push(locationNames.province);
+    if (baseAddr) addressParts.push(baseAddr);
+    if (locationNames.ward && !lowerBase.includes(locationNames.ward.toLowerCase())) {
+      addressParts.push(locationNames.ward);
+    }
+    if (locationNames.district && !lowerBase.includes(locationNames.district.toLowerCase())) {
+      addressParts.push(locationNames.district);
+    }
+    if (locationNames.province && !lowerBase.includes(locationNames.province.toLowerCase())) {
+      addressParts.push(locationNames.province);
+    }
     return addressParts.join(", ");
   };
+
+  // Cập nhật SEO Meta Tags động theo từng tin đăng
+  useEffect(() => {
+    if (!property) return;
+    const priceText = formatPrice(property.Gia);
+    document.title = `${property.TieuDe} - ${priceText} | Bất Động Sản 3MAN`;
+    let metaDesc = document.querySelector('meta[name="description"]');
+    if (!metaDesc) {
+      metaDesc = document.createElement("meta");
+      metaDesc.name = "description";
+      document.head.appendChild(metaDesc);
+    }
+    const addr = getFullAddress();
+    metaDesc.content = `${property.TieuDe}${addr ? ` tại ${addr}` : ""}. Diện tích ${property.DienTich || ""}m², giá ${priceText}.`;
+  }, [property, locationNames]);
 
   const formatPrice = (price) => {
     if (!price) return "Thỏa thuận";

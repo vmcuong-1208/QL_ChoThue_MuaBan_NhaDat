@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
-import { FaUpload, FaTrash, FaInfoCircle, FaExclamationCircle, FaTimes } from "react-icons/fa";
+import { FaUpload, FaTrash, FaInfoCircle, FaExclamationCircle, FaTimes, FaMapMarkerAlt, FaSpinner } from "react-icons/fa";
 import locationService from "../../services/locationService";
+import { searchPlaces } from "../../utils/nominatimService";
 import CoordinateInput from "../map-gis/CoordinateInput";
 import LeafletMapComponent from "../map-gis/LeafletMapComponent";
 import GPSLocationPicker from "../map-gis/GPSLocationPicker";
@@ -112,6 +113,10 @@ const PostForm = () => {
 
   // State danh sách dự án BĐS
   const [projects, setProjects] = useState([]);
+  const [addressSuggestions, setAddressSuggestions] = useState([]);
+  const [showAddressSuggestions, setShowAddressSuggestions] = useState(false);
+  const [isSearchingAddress, setIsSearchingAddress] = useState(false);
+  const addressSearchTimeoutRef = useRef(null);
 
   // State tiện ích dạng checkbox cho tin thuê
   const [selectedAmenities, setSelectedAmenities] = useState([]);
@@ -1552,24 +1557,105 @@ const PostForm = () => {
                   </select>
                 </div>
 
-                <div className="mt-4">
-                  <label className="block mb-1.5 text-xs font-semibold text-gray-700">
+                <div className="mt-4 relative">
+                  <label htmlFor="field-DiaChi" className="block mb-1.5 text-xs font-semibold text-gray-700">
                     Địa chỉ chi tiết <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    id="field-DiaChi"
-                    type="text"
-                    name="DiaChi"
-                    value={formData.DiaChi}
-                    onChange={handleChange}
-                    placeholder="Số nhà, tên đường..."
-                    required
-                    className={`w-full px-3 py-2 text-xs font-medium text-gray-800 transition-all border rounded-lg focus:ring-2 focus:outline-none ${
-                      invalidFields.DiaChi
-                        ? "border-red-500 ring-2 ring-red-100 bg-red-50/20"
-                        : "border-gray-300 focus:border-blue-500 focus:ring-blue-100 hover:border-gray-400"
-                    }`}
-                  />
+                  <div className="relative">
+                    <input
+                      id="field-DiaChi"
+                      type="text"
+                      name="DiaChi"
+                      value={formData.DiaChi}
+                      onChange={(e) => {
+                        handleChange(e);
+                        const val = e.target.value;
+                        if (addressSearchTimeoutRef.current) {
+                          clearTimeout(addressSearchTimeoutRef.current);
+                        }
+                        if (!val || val.trim().length < 3) {
+                          setAddressSuggestions([]);
+                          setShowAddressSuggestions(false);
+                          setIsSearchingAddress(false);
+                          return;
+                        }
+                        addressSearchTimeoutRef.current = setTimeout(async () => {
+                          setIsSearchingAddress(true);
+                          try {
+                            const results = await searchPlaces(val.trim(), 6);
+                            setAddressSuggestions(results);
+                            setShowAddressSuggestions(results.length > 0);
+                          } catch (err) {
+                            console.warn("Address autocomplete error:", err);
+                          } finally {
+                            setIsSearchingAddress(false);
+                          }
+                        }, 350);
+                      }}
+                      onFocus={() => {
+                        if (addressSuggestions.length > 0) setShowAddressSuggestions(true);
+                      }}
+                      onBlur={() => {
+                        setTimeout(() => setShowAddressSuggestions(false), 200);
+                      }}
+                      placeholder="Nhập số nhà, tên đường (gợi ý tự động)..."
+                      autoComplete="off"
+                      required
+                      className={`w-full px-3 py-2 pr-8 text-xs font-medium text-gray-800 transition-all border rounded-lg focus:ring-2 focus:outline-none ${
+                        invalidFields.DiaChi
+                          ? "border-red-500 ring-2 ring-red-100 bg-red-50/20"
+                          : "border-gray-300 focus:border-blue-500 focus:ring-blue-100 hover:border-gray-400"
+                      }`}
+                    />
+                    {isSearchingAddress && (
+                      <FaSpinner className="absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-600 text-xs animate-spin" />
+                    )}
+                  </div>
+
+                  {showAddressSuggestions && addressSuggestions.length > 0 && (
+                    <ul
+                      role="listbox"
+                      aria-label="Gợi ý địa chỉ chi tiết"
+                      className="absolute z-30 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100"
+                    >
+                      {addressSuggestions.map((place, idx) => (
+                        <li
+                          key={place.osmId || idx}
+                          role="option"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            const addr = place.address || {};
+                            const shortStreet = [addr.house_number, addr.road || addr.street]
+                              .filter(Boolean)
+                              .join(" ");
+                            const shortName =
+                              shortStreet ||
+                              place.name ||
+                              (place.displayName ? place.displayName.split(",")[0].trim() : "");
+                            setFormData((prev) => ({
+                              ...prev,
+                              DiaChi: shortName,
+                              GPS_Lat: prev.GPS_Lat || String(place.lat || ""),
+                              GPS_Lng: prev.GPS_Lng || String(place.lng || ""),
+                            }));
+                            setInvalidFields((prev) => ({ ...prev, DiaChi: false }));
+                            setShowAddressSuggestions(false);
+                          }}
+                          className="p-2.5 flex items-start gap-2 hover:bg-blue-50 cursor-pointer transition-colors"
+                        >
+                          <FaMapMarkerAlt className="text-rose-500 text-xs mt-0.5 flex-shrink-0" />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs font-bold text-slate-800 truncate">
+                              {place.name || place.displayName.split(",")[0]}
+                            </div>
+                            <div className="text-[11px] text-slate-500 truncate">
+                              {place.displayName}
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
                 <div className="mt-4 pt-4 border-t border-gray-100">

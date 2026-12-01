@@ -634,7 +634,7 @@ const PropertyModerationManager = () => {
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-blue-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors border border-slate-200"
                     >
                       <FaEye className="text-[11px]" />
-                      <span>Xem & Duyệt</span>
+                      <span>{item.TrangThaiDuyet === "PENDING" ? "Xem & Duyệt" : "Xem chi tiết"}</span>
                     </button>
 
                     {/* Pending Actions */}
@@ -1239,11 +1239,22 @@ const PropertyDetailReviewModal = ({
               )}
             </div>
 
-            {detail.Featured && (
-              <span className="text-orange-600 font-bold flex items-center gap-1">
-                <FaStar /> Đang được ghim nổi bật ⭐
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {detail.FeaturedPlan || detail.FeaturedEndDate ? (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px]">
+                  ✅ Đã thanh toán gói {detail.FeaturedPlan || "Nổi bật"}
+                  {detail.FeaturedEndDate && ` (Hạn: ${formatDate(detail.FeaturedEndDate)})`}
+                </span>
+              ) : detail.Featured ? (
+                <span className="inline-flex items-center gap-1 text-orange-600 font-bold text-[11px]">
+                  <FaStar /> Đang ghim nổi bật (Admin ghim thủ công - chưa có biên lai gói)
+                </span>
+              ) : (
+                <span className="text-slate-400 text-[11px]">
+                  Chưa thanh toán gói Tin nổi bật
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1258,22 +1269,6 @@ const PropertyDetailReviewModal = ({
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Toggle Featured */}
-            {isApproved && (
-              <button
-                type="button"
-                onClick={onToggleFeatured}
-                className={`px-3.5 py-2 text-xs font-bold rounded-lg transition-all border ${
-                  detail.Featured
-                    ? "bg-orange-100 text-orange-800 border-orange-300 hover:bg-orange-200"
-                    : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
-                }`}
-              >
-                <FaStar className="inline mr-1 text-orange-500" />
-                <span>{detail.Featured ? "Hủy nổi bật" : "Ghim nổi bật ⭐"}</span>
-              </button>
-            )}
-
             {/* Reject button (if pending) */}
             {isPending && (
               <button

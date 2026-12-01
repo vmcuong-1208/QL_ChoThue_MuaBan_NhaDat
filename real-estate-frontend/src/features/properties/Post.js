@@ -560,21 +560,22 @@ const Post = () => {
                     {property.TrangThai || "Đang đăng"}
                   </span>
 
-                  {/* Badge Tin nổi bật */}
-                  {Boolean(property.Featured) && (
-                    <div className="absolute flex items-center gap-1 px-2.5 py-1 text-xs font-black text-amber-900 bg-amber-400 border border-amber-300 rounded-full shadow-lg top-3 left-3 z-10 animate-pulse">
-                      <FaCrown className="text-amber-900" />
-                      <span>Tin nổi bật</span>
-                    </div>
-                  )}
+                  {/* Badges góc trên bên trái: Tin nổi bật + Xác thực hiển thị song song */}
+                  <div className="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
+                    {Boolean(property.Featured) && (
+                      <div className="flex items-center gap-1 px-2.5 py-1 text-xs font-black text-amber-900 bg-amber-400 border border-amber-300 rounded-full shadow-lg">
+                        <FaCrown className="text-amber-900" />
+                        <span>Tin nổi bật</span>
+                      </div>
+                    )}
 
-                  {/* Badge đã xác thực */}
-                  {property.TrangThaiXacThuc === "đã xác thực" && !property.Featured && (
-                    <div className="absolute flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-white rounded-full shadow-md bg-emerald-500 top-3 left-3">
-                      <FaCheckCircle />
-                      Xác thực
-                    </div>
-                  )}
+                    {property.TrangThaiXacThuc === "đã xác thực" && (
+                      <div className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-white rounded-full shadow-md bg-emerald-500">
+                        <FaCheckCircle />
+                        <span>Xác thực</span>
+                      </div>
+                    )}
+                  </div>
 
                   {/* Nút menu 3 chấm */}
                   <button

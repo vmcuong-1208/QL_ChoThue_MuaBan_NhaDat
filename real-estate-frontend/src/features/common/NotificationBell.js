@@ -24,6 +24,8 @@ const NotificationBell = ({ isTransparent = false }) => {
   const navigate = useNavigate();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [showAllModal, setShowAllModal] = useState(false);
+  const [modalFilter, setModalFilter] = useState("all"); // "all" | "unread"
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -196,6 +198,7 @@ const NotificationBell = ({ isTransparent = false }) => {
         }`}
         title="Thông báo"
         aria-label="Thông báo"
+        aria-expanded={isOpen}
       >
         <FaBell className="text-xl" />
 
@@ -209,7 +212,11 @@ const NotificationBell = ({ isTransparent = false }) => {
 
       {/* Popover Dropdown Thông Báo */}
       {isOpen && (
-        <div className="absolute right-0 mt-3 w-80 sm:w-96 rounded-2xl bg-white shadow-2xl ring-1 ring-black/10 z-50 overflow-hidden animate-slideDown text-slate-800">
+        <section
+          role="region"
+          aria-label="Danh sách thông báo"
+          className="absolute right-0 mt-3 w-80 sm:w-96 rounded-2xl bg-white shadow-2xl ring-1 ring-black/10 z-50 overflow-hidden animate-slideDown text-slate-800"
+        >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
             <div className="flex items-center gap-2">
@@ -338,17 +345,124 @@ const NotificationBell = ({ isTransparent = false }) => {
           </div>
 
           {/* Footer */}
-          <div className="p-2.5 bg-slate-50 border-t border-slate-100 text-center">
+          <footer className="p-2.5 bg-slate-50 border-t border-slate-100 text-center">
             <button
+              type="button"
               onClick={() => {
                 setIsOpen(false);
-                navigate("/yeu-cau-lien-he");
+                setShowAllModal(true);
               }}
-              className="inline-flex items-center justify-center gap-1.5 w-full py-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
+              aria-label="Xem tất cả thông báo"
+              className="inline-flex items-center justify-center gap-1.5 w-full py-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
             >
-              <span>Xem tất cả yêu cầu liên hệ</span>
-              <FaAngleRight className="text-xs" />
+              <span>Xem tất cả</span>
+              <FaAngleRight className="text-xs" aria-hidden="true" />
             </button>
+          </footer>
+        </section>
+      )}
+
+      {/* Modal Chi tiết Tất cả Thông báo */}
+      {showAllModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tất cả thông báo"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4"
+          onClick={() => setShowAllModal(false)}
+        >
+          <div
+            className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] text-slate-800"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <header className="flex items-center justify-between px-5 py-4 bg-slate-900 text-white">
+              <div className="flex items-center gap-2.5">
+                <FaBell className="text-sky-400 text-lg" aria-hidden="true" />
+                <h2 className="text-base font-bold">Tất cả thông báo</h2>
+                {unreadCount > 0 && (
+                  <span className="px-2 py-0.5 text-[11px] font-bold bg-red-600 text-white rounded-full">
+                    {unreadCount} chưa đọc
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-3">
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleMarkAllRead}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-sky-300 hover:text-white cursor-pointer"
+                  >
+                    <FaCheckDouble aria-hidden="true" />
+                    <span>Đọc tất cả</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowAllModal(false)}
+                  aria-label="Đóng cửa sổ thông báo"
+                  className="px-2.5 py-1 text-xs font-bold bg-white/10 hover:bg-white/20 rounded-lg cursor-pointer"
+                >
+                  Đóng
+                </button>
+              </div>
+            </header>
+
+            <div className="flex items-center gap-2 px-5 py-2.5 bg-slate-50 border-b border-slate-200">
+              <button
+                type="button"
+                onClick={() => setModalFilter("all")}
+                className={`px-3 py-1 text-xs font-bold rounded-lg cursor-pointer ${
+                  modalFilter === "all"
+                    ? "bg-blue-600 text-white"
+                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                }`}
+              >
+                Tất cả ({notifications.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalFilter("unread")}
+                className={`px-3 py-1 text-xs font-bold rounded-lg cursor-pointer ${
+                  modalFilter === "unread"
+                    ? "bg-blue-600 text-white"
+                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                }`}
+              >
+                Chưa đọc ({unreadCount})
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+              {notifications
+                .filter((n) => (modalFilter === "unread" ? !n.TrangThaiDoc : true))
+                .map((item) => {
+                  const isUnread = !item.TrangThaiDoc;
+                  return (
+                    <div
+                      key={item.MaTB}
+                      onClick={() => {
+                        handleNotificationClick(item);
+                        setShowAllModal(false);
+                      }}
+                      className={`p-4 cursor-pointer transition-colors hover:bg-slate-50 ${
+                        isUnread ? "bg-blue-50/40" : "bg-white"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className={`text-sm font-bold ${isUnread ? "text-blue-700" : "text-slate-800"}`}>
+                          {item.TieuDe || "Thông báo hệ thống"}
+                        </span>
+                        <span className="text-[11px] text-slate-400 flex-shrink-0">
+                          {new Date(item.NgayTao).toLocaleString("vi-VN")}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 whitespace-pre-line leading-relaxed">
+                        {item.NoiDung}
+                      </p>
+                    </div>
+                  );
+                })}
+            </div>
           </div>
         </div>
       )}
