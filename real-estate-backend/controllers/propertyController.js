@@ -115,13 +115,13 @@ const createProperty = async (req, res) => {
     const hinhAnhGiayTo =
       req.files && req.files["HinhAnhGiayTo"]
         ? req.files["HinhAnhGiayTo"].map(
-            (file) => `/uploads/documents/${file.filename}`
+            (file) => getFileUrl(file, "/uploads/documents")
           )
         : [];
 
     const videoThuaDat =
       req.files && req.files["VideoThuaDat"] && req.files["VideoThuaDat"].length > 0
-        ? `/uploads/videos/${req.files["VideoThuaDat"][0].filename}`
+        ? getFileUrl(req.files["VideoThuaDat"][0], "/uploads/videos")
         : null;
 
     const propertyId = await propertyService.createProperty({
@@ -197,7 +197,7 @@ const updateProperty = async (req, res) => {
       req.files["HinhAnhGiayTo"].length > 0
     ) {
       const newDocImages = req.files["HinhAnhGiayTo"].map(
-        (file) => `/uploads/documents/${file.filename}`
+        (file) => getFileUrl(file, "/uploads/documents")
       );
       hinhAnhGiayTo = [...hinhAnhGiayTo, ...newDocImages];
     }
@@ -206,7 +206,7 @@ const updateProperty = async (req, res) => {
       req.files &&
       req.files["VideoThuaDat"] &&
       req.files["VideoThuaDat"].length > 0
-        ? `/uploads/videos/${req.files["VideoThuaDat"][0].filename}`
+        ? getFileUrl(req.files["VideoThuaDat"][0], "/uploads/videos")
         : null;
 
     const result = await propertyService.updateProperty({
