@@ -36,7 +36,7 @@ const getVerifiedBrokers = async (limit = 8) => {
       (SELECT COUNT(*) FROM THONGTINNHADAT WHERE MaNgDung = u.MaNgDung AND (TrangThaiDuyet = 'APPROVED' OR TrangThaiDuyet IS NULL)) AS SoTinDang,
       COALESCE((SELECT ROUND(AVG(SoSao), 1) FROM DANHGIAMOIGIOI WHERE MaMoiGioi = u.MaNgDung), 5.0) AS DiemDanhGia,
       COALESCE((SELECT COUNT(*) FROM DANHGIAMOIGIOI WHERE MaMoiGioi = u.MaNgDung), 0) AS SoDanhGia,
-      CASE WHEN xm.TrangThai = 'VERIFIED' OR u.TrangThaiXacMinhMoiGioi = 'VERIFIED' THEN 1 ELSE 0 END AS DaXacMinh
+      CASE WHEN MAX(xm.TrangThai) = 'VERIFIED' OR u.TrangThaiXacMinhMoiGioi = 'VERIFIED' THEN 1 ELSE 0 END AS DaXacMinh
     FROM NGUOIDUNG u
     LEFT JOIN XACMINHMOIGIOI xm ON u.MaNgDung = xm.MaNgDung
     WHERE (LOWER(u.LoaiTaiKhoan) LIKE '%môi%' OR LOWER(u.LoaiTaiKhoan) LIKE '%broker%' OR xm.TrangThai = 'VERIFIED')
