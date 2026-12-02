@@ -347,7 +347,7 @@ const ChatBox = ({
           onChange={(e) => setNewMessage(e.target.value)}
           onKeyDown={handleTyping}
           disabled={sending}
-          autoFocus={initialMessage ? true : false}
+          autoFocus={Boolean(newMessage)}
         />
         <button type="submit" disabled={sending || !newMessage.trim()}>
           {sending ? <FaSpinner className="spinner" /> : <FaPaperPlane />}

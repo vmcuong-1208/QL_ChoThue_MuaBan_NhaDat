@@ -84,18 +84,16 @@ const PropertyMapSection = ({
     return { lat: 10.8231, lng: 106.6297 };
   };
 
-  const center = useMemo(() => calculateMapCenter(), [boundary, property]);
+  const center = calculateMapCenter();
   const zoom = property.ToaDoVN2000?.wgs84Coordinates ? 18 : 15;
 
   // Tọa độ đích cho bộ dò khoảng cách
-  const destination = useMemo(() => {
-    return {
-      lat: center.lat,
-      lng: center.lng,
-      address: fullAddress,
-      title: property.TieuDe || "Bất động sản",
-    };
-  }, [center, fullAddress, property.TieuDe]);
+  const destination = {
+    lat: center.lat,
+    lng: center.lng,
+    address: fullAddress,
+    title: property.TieuDe || "Bất động sản",
+  };
 
   // Click trên bản đồ (dùng khi người dùng chọn chế độ "Chấm điểm trên bản đồ")
   const handleMapClick = (coords) => {
