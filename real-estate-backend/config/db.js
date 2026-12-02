@@ -4,9 +4,13 @@ require('dotenv').config(); // Load biến môi trường từ .env
 // Sử dụng Connection Pool thay vì single connection để tự động reconnect và xử lý đa luồng an toàn
 const pool = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
+    port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASS || '',
+    password: process.env.DB_PASS || process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'QUANLYTHUEMUABANNHADAT',
+    ssl: process.env.DB_HOST && process.env.DB_HOST !== 'localhost'
+        ? { rejectUnauthorized: false }
+        : undefined,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
