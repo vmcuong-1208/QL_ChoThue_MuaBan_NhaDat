@@ -188,13 +188,15 @@ const getProjectDetail = async (req, res) => {
   }
 };
 
+const { getFileUrl } = require("../config/cloudinary");
+
 const buildProjectPayload = (req) => {
   const payload = { ...req.body };
   if (req.files?.coverImage?.[0]) {
-    payload.HinhAnh = `/uploads/projects/${req.files.coverImage[0].filename}`;
+    payload.HinhAnh = getFileUrl(req.files.coverImage[0], "/uploads/projects");
   }
   if (req.files?.subImages?.length) {
-    payload.subImages = req.files.subImages.map((f) => `/uploads/projects/${f.filename}`);
+    payload.subImages = req.files.subImages.map((f) => getFileUrl(f, "/uploads/projects"));
   }
   return payload;
 };

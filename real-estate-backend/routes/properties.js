@@ -5,9 +5,12 @@ const path = require("path");
 const fs = require("fs");
 const propertyController = require("../controllers/propertyController");
 const authenticateToken = require("../middleware/authenticateToken");
+const { createUploadStorage, isCloudinaryConfigured } = require("../config/cloudinary");
 
 // Cấu hình multer để upload ảnh và video cho bài đăng
-const storage = multer.diskStorage({
+const storage = isCloudinaryConfigured
+  ? createUploadStorage("properties", path.join(__dirname, "../uploads/properties"), "property")
+  : multer.diskStorage({
   destination: (req, file, cb) => {
     let uploadDir;
     if (file.fieldname === "HinhAnhGiayTo") {

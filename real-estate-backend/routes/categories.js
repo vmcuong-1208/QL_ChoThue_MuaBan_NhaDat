@@ -1,23 +1,16 @@
 const express = require("express");
 const router = express.Router();
 const path = require("path");
-const fs = require("fs");
 const multer = require("multer");
 const categoryController = require("../controllers/categoryController");
 const authenticateToken = require("../middleware/authenticateToken");
+const { createUploadStorage } = require("../config/cloudinary");
 
-const projectUploadDir = path.join(__dirname, "../uploads/projects");
-if (!fs.existsSync(projectUploadDir)) {
-  fs.mkdirSync(projectUploadDir, { recursive: true });
-}
-
-const projectStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, projectUploadDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname || ".jpg");
-    cb(null, `project_${Date.now()}_${Math.round(Math.random() * 1e6)}${ext}`);
-  },
-});
+const projectStorage = createUploadStorage(
+  "projects",
+  path.join(__dirname, "../uploads/projects"),
+  "project"
+);
 
 const uploadProjectImages = multer({ storage: projectStorage }).fields([
   { name: "coverImage", maxCount: 1 },

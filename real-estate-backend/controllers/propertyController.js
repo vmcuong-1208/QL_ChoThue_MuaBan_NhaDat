@@ -1,4 +1,5 @@
 const propertyService = require("../services/propertyService");
+const { getFileUrl } = require("../config/cloudinary");
 
 /**
  * Lấy danh sách bất động sản (phân trang và bộ lọc)
@@ -107,7 +108,7 @@ const createProperty = async (req, res) => {
     const hinhAnh =
       req.files && req.files["HinhAnh"]
         ? req.files["HinhAnh"].map(
-            (file) => `/uploads/properties/${file.filename}`
+            (file) => getFileUrl(file, "/uploads/properties")
           )
         : [];
 
@@ -173,7 +174,7 @@ const updateProperty = async (req, res) => {
       req.files["HinhAnh"].length > 0
     ) {
       const newImages = req.files["HinhAnh"].map(
-        (file) => `/uploads/properties/${file.filename}`
+        (file) => getFileUrl(file, "/uploads/properties")
       );
       hinhAnh = [...hinhAnh, ...newImages];
     }
