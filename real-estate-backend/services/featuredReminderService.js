@@ -19,7 +19,7 @@ const checkAndNotifyExpiringFeaturedPosts = async (io = null) => {
         TIMESTAMPDIFF(MINUTE, NOW(), tt.FeaturedEndDate) AS PhutConLai,
         TIMESTAMPDIFF(HOUR, NOW(), tt.FeaturedEndDate) AS GioConLai,
         u.HoTen
-      FROM thongtinnhadat tt
+      FROM THONGTINNHADAT tt
       JOIN nguoidung u ON tt.MaNgDung = u.MaNgDung
       WHERE tt.Featured = 1 
         AND tt.FeaturedEndDate IS NOT NULL
