@@ -51,7 +51,7 @@ router.post("/register", authenticateToken, async (req, res) => {
     // Kiểm tra quyền sở hữu bài đăng
     const [properties] = await promiseDb.query(
       `SELECT MaTTND, TieuDe, MaNgDung, Featured, FeaturedEndDate 
-       FROM thongtinnhadat 
+       FROM THONGTINNHADAT 
        WHERE MaTTND = ?`,
       [propertyId]
     );
@@ -118,7 +118,7 @@ router.get("/check-status/:registrationId", authenticateToken, async (req, res) 
     const [regs] = await promiseDb.query(
       `SELECT d.*, t.TieuDe, t.Featured, t.FeaturedStartDate, t.FeaturedEndDate 
        FROM DANGKYTINNOIBAT d
-       JOIN thongtinnhadat t ON d.MaTTND = t.MaTTND
+       JOIN THONGTINNHADAT t ON d.MaTTND = t.MaTTND
        WHERE d.MaDK = ?`,
       [registrationId]
     );
@@ -181,7 +181,7 @@ router.post("/confirm-manual", authenticateToken, async (req, res) => {
 
     // Kích hoạt Featured cho bài đăng
     await promiseDb.query(
-      `UPDATE thongtinnhadat 
+      `UPDATE THONGTINNHADAT 
        SET Featured = 1,
            FeaturedStartDate = NOW(),
            FeaturedEndDate = DATE_ADD(NOW(), INTERVAL ? DAY),
@@ -240,8 +240,8 @@ router.get("/admin/list", authenticateToken, async (req, res) => {
            ELSE 'PAUSED'
          END AS TinhTrangHieuLuc,
          TIMESTAMPDIFF(HOUR, NOW(), t.FeaturedEndDate) AS GioConLai
-       FROM thongtinnhadat t
-       LEFT JOIN nguoidung u ON t.MaNgDung = u.MaNgDung
+       FROM THONGTINNHADAT t
+       LEFT JOIN NGUOIDUNG u ON t.MaNgDung = u.MaNgDung
        WHERE t.FeaturedStartDate IS NOT NULL OR t.Featured = 1
        ORDER BY (t.Featured = 1 AND (t.FeaturedEndDate IS NULL OR t.FeaturedEndDate >= NOW())) DESC, t.FeaturedEndDate DESC`
     );
@@ -273,7 +273,7 @@ router.post("/admin/toggle-status", authenticateToken, async (req, res) => {
 
     const promiseDb = db.promise();
     await promiseDb.query(
-      `UPDATE thongtinnhadat 
+      `UPDATE THONGTINNHADAT 
        SET Featured = ? 
        WHERE MaTTND = ?`,
       [active ? 1 : 0, propertyId]
