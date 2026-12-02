@@ -541,7 +541,9 @@ const Post = () => {
                   <img
                     src={
                       property.HinhAnh && property.HinhAnh.length > 0
-                        ? `${SERVER_URL}${property.HinhAnh[0]}`
+                        ? (property.HinhAnh[0].startsWith("http")
+                            ? property.HinhAnh[0]
+                            : `${SERVER_URL}${property.HinhAnh[0]}`)
                         : "/placeholder.svg?height=200&width=400"
                     }
                     alt={property.TieuDe}
